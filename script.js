@@ -4,11 +4,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
-  };
-
+  // демо: данные из форм никуда не отправляются и нигде не сохраняются
+  try { ['petday-registrations', 'petday-questions'].forEach(k => localStorage.removeItem(k)); } catch { /* private mode */ }
   /* ---------- toast ---------- */
   const toastEl = $('#toast');
   let toastTimer;
@@ -173,11 +170,8 @@
   });
 
   function showRegSuccess(data) {
-    const offline = data.format === 'offline';
-    $('#regSuccessTitle').textContent = `${data.name}, вы в списке!`;
-    $('#regSuccessText').textContent = offline
-      ? `Ждём вас 20 июня в 11:00 в «Академии» (Ленинградский проспект, 36).${data.pet ? ' Подготовим место для вашего питомца 🐾' : ''} Подтверждение отправили на ${data.email}.`
-      : `Ссылку на трансляцию пришлём на ${data.email} за час до начала — 20 июня в 10:00.`;
+    $('#regSuccessTitle').textContent = `${data.name}, форма работает!`;
+    $('#regSuccessText').textContent = 'Это концепт для портфолио: данные никуда не отправлены и не сохранены.';
     regForm.hidden = true;
     regSuccess.hidden = false;
   }
@@ -198,17 +192,9 @@
       pet: format === 'offline' && regForm.elements.pet.checked,
       at: new Date().toISOString(),
     };
-    const list = store.get('petday-registrations', []);
-    if (list.some(r => r.email === data.email)) {
-      fieldError(regForm.elements.email, 'Этот email уже зарегистрирован');
-      regForm.elements.email.focus();
-      return;
-    }
     const btn = $('button[type=submit]', regForm);
     btn.disabled = true; btn.textContent = 'Отправляем…';
     await fakeSend();
-    list.push(data);
-    store.set('petday-registrations', list);
     btn.disabled = false; btn.textContent = 'Зарегистрироваться';
     showRegSuccess(data);
     confetti(24);
@@ -265,11 +251,8 @@
     const btn = $('button[type=submit]', askForm);
     btn.disabled = true; btn.textContent = 'Отправляем…';
     await fakeSend();
-    const list = store.get('petday-questions', []);
-    list.push(data);
-    store.set('petday-questions', list);
     btn.disabled = false; btn.textContent = 'Отправить вопрос';
-    $('#askSuccessText').textContent = `${data.name}, ответим на ${data.email} в течение одного рабочего дня.`;
+    $('#askSuccessText').textContent = `${data.name}, форма работает. Это концепт: вопрос никуда не отправлен и не сохранён.`;
     askForm.hidden = true;
     askSuccess.hidden = false;
   });
